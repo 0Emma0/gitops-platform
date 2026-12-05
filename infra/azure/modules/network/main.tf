@@ -1,3 +1,10 @@
+locals {
+  # Only subnets that opt in get an NSG. AKS subnets opt out: a subnet NSG with only
+  # the default rules ends in DenyAllInBound and blocks traffic to LoadBalancer Services.
+  # AKS manages its own NSG on the node NICs.
+  nsg_subnets = { for k, s in var.subnets : k => s if s.nsg }
+}
+
 resource "azurerm_virtual_network" "this" {
   name                = "vnet-${var.name}"
   resource_group_name = var.resource_group_name
@@ -15,9 +22,8 @@ resource "azurerm_subnet" "this" {
   address_prefixes     = [each.value.cidr]
 }
 
-# One NSG per subnet that declares rules (AKS manages its own; leave its rules empty).
 resource "azurerm_network_security_group" "this" {
-  for_each = var.subnets
+  for_each = local.nsg_subnets
 
   name                = "nsg-${var.name}-${each.key}"
   resource_group_name = var.resource_group_name
@@ -41,7 +47,7 @@ resource "azurerm_network_security_group" "this" {
 }
 
 resource "azurerm_subnet_network_security_group_association" "this" {
-  for_each = var.subnets
+  for_each = local.nsg_subnets
 
   subnet_id                 = azurerm_subnet.this[each.key].id
   network_security_group_id = azurerm_network_security_group.this[each.key].id

@@ -20,13 +20,3 @@ variable "owner" {
   type        = string
   default     = "emmanuel"
 }
-
-variable "my_ip" {
-  description = "Your public IP in CIDR form, e.g. 181.1.2.3/32 (curl -s ifconfig.me)."
-  type        = string
-
-  validation {
-    condition     = can(cidrhost(var.my_ip, 0)) && endswith(var.my_ip, "/32")
-    error_message = "my_ip must be a single address in /32 form."
-  }
-}

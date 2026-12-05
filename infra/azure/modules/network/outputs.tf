@@ -9,6 +9,6 @@ output "vnet_name" {
 }
 
 output "subnet_ids" {
-  description = "Subnet IDs keyed by short name (web, data, aks)."
+  description = "Subnet IDs keyed by short name (e.g. web, data, aks)."
   value       = { for k, s in azurerm_subnet.this : k => s.id }
 }

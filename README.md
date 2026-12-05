@@ -15,8 +15,8 @@ The project started as a Proxmox + RKE2 homelab. When that host failed, the lab 
 | Layer | Tooling |
 |---|---|
 | Provisioning | Terraform (`azurerm` ~> 4.0), reusable modules + one root module per environment |
-| Terraform state | Azure Storage backend, Entra ID auth, shared keys disabled, delete lock |
-| Networking | VNet with one NSG per subnet; Azure CNI Overlay for AKS |
+| Terraform state | Azure Storage backend, Entra ID auth, shared keys disabled, blob versioning + soft delete, delete lock |
+| Networking | VNet with per-subnet NSGs (none on the AKS subnet: AKS manages its own); Azure CNI Overlay |
 | Kubernetes | AKS: system + user node pools with autoscaler, Entra ID + Azure RBAC, local accounts disabled |
 | Identity | Managed identities, OIDC issuer + Workload Identity; no secrets in Git or tfvars |
 | Registry | Azure Container Registry with `AcrPull` for the cluster |

@@ -9,6 +9,6 @@ output "vnet_name" {
 }
 
 output "subnet_ids" {
-  description = "Subnet IDs, used by tomorrow's AKS module."
+  description = "Subnet IDs, used by the AKS module."
   value       = module.network.subnet_ids
 }

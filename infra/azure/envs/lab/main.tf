@@ -30,11 +30,12 @@ module "network" {
   tags                = local.tags
 
   subnets = {
+    # Reserved for Windows/IIS workloads. No RDP from the Internet: admin access
+    # goes through Bastion / just-in-time or Run Command when VMs are added.
     web = {
       cidr = "10.50.1.0/24"
       rules = [
-        { name = "allow-rdp-from-my-ip", priority = 100, port = "3389", source = var.my_ip },
-        { name = "allow-http-internet", priority = 110, port = "80", source = "Internet" },
+        { name = "allow-http-internet", priority = 100, port = "80", source = "Internet" },
       ]
     }
     data = {
@@ -43,9 +44,11 @@ module "network" {
         { name = "allow-sql-from-web", priority = 100, port = "1433", source = "10.50.1.0/24" },
       ]
     }
-    # Tomorrow's AKS nodes (Azure CNI Overlay: pods don't consume these IPs).
+    # AKS nodes (Azure CNI Overlay: pods don't consume these IPs).
+    # No subnet NSG: AKS manages the NSG on the node NICs.
     aks = {
       cidr = "10.50.8.0/22"
+      nsg  = false
     }
   }
 }
