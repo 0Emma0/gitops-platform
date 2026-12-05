@@ -1,61 +1,63 @@
 # gitops-platform
 
-A production-style platform lab: Kubernetes (RKE2) on Proxmox, provisioned with Terraform and Ansible and managed with ArgoCD, plus ephemeral AWS EKS environments for automated end-to-end validation.
+A production-style platform lab on **Azure**: AKS and its supporting services provisioned with Terraform, delivered with ArgoCD, and built the way a regulated, high-availability company would build it.
 
-> **Status:** 🚧 In progress — host bootstrap complete, Terraform provisioning next.
+> **Status:** 🚧 In progress — repository restructured for Azure; remote state and network module next.
 
 ## Why this exists
 
-To build and operate a platform the way it would be done in a regulated, high-availability environment: everything as code, every decision documented, every incident written up.
+To build and operate a platform as it would be done in a regulated environment: everything as code, every decision documented, every incident written up. The lab is created and destroyed per session, so rebuilding from zero is part of the normal workflow.
+
+The project started as a Proxmox + RKE2 homelab. When that host failed, the lab moved to Azure ([ADR-0004](docs/adr/0004-move-homelab-to-azure-aks.md)); the earlier work is in [`archive/proxmox-homelab/`](archive/proxmox-homelab/).
 
 ## Target architecture
 
 | Layer | Tooling |
 |---|---|
-| Hypervisor | Proxmox VE 9 (single node, homelab) |
-| VM provisioning | Terraform (`bpg/proxmox` provider) + cloud-init |
-| Node configuration | Ansible |
-| Kubernetes | RKE2 — 3 server nodes (etcd quorum) + 2 workers |
-| Delivery | ArgoCD (GitOps, app-of-apps / ApplicationSets) |
-| Ephemeral cloud validation | AWS EKS via GitHub Actions (OIDC, created and destroyed per run) |
-| Observability | Prometheus, Grafana, SLOs with burn-rate alerts |
-| Security | Kyverno policies, External Secrets, signed images (cosign) |
+| Provisioning | Terraform (`azurerm` ~> 4.0), reusable modules + one root module per environment |
+| Terraform state | Azure Storage backend, Entra ID auth, shared keys disabled, delete lock |
+| Networking | VNet with one NSG per subnet; Azure CNI Overlay for AKS |
+| Kubernetes | AKS: system + user node pools with autoscaler, Entra ID + Azure RBAC, local accounts disabled |
+| Identity | Managed identities, OIDC issuer + Workload Identity; no secrets in Git or tfvars |
+| Registry | Azure Container Registry with `AcrPull` for the cluster |
+| Delivery | ArgoCD (app-of-apps / ApplicationSets) |
+| Observability | Container Insights / Azure Managed Prometheus + Grafana, daily cap on Log Analytics |
+| AI workloads | Python services (FastAPI), RAG and agents with evaluations and tracing |
 
-## Environments
+## Conventions
 
-| Environment | Lifetime | Purpose |
-|---|---|---|
-| `homelab` (Proxmox + RKE2) | Long-lived | Day-to-day platform operation, upgrades, failure testing |
-| `ephemeral-e2e` (AWS EKS) | Minutes per run | Validates AWS-specific integrations (IAM, load balancers, storage) before promotion, then is destroyed |
+- **Naming:** `<type>-irupe-<service>-<env>-<region>`, e.g. `rg-irupe-core-lab-eus2`. Region `eastus2`.
+- **Tags on every resource:** `owner`, `team`, `service`, `env`, `lifecycle`, `cost-center`, `data-classification`, `managed-by`, `repo`.
+- **Modules:** variables with descriptions and validation, `outputs.tf`, `for_each` over maps.
+- **Cost:** every session ends with everything destroyed or stopped; budget alert at USD 50.
 
 ## Progress
 
-- [x] Proxmox host bootstrap: repositories, DNS, NTP, kernel update
-- [x] Network plan with static ranges outside the DHCP pool
-- [x] Ubuntu 24.04 cloud-init template (VM 9000)
-- [x] Terraform service account with API token
-- [ ] Terraform: provision RKE2 VMs
-- [ ] Ansible: install RKE2
+- [x] Repository restructured for Azure; homelab archived
+- [ ] Remote state bootstrap (storage account, Entra ID auth, lock)
+- [ ] Network module: VNet, subnets, NSGs
+- [ ] AKS module: node pools, Entra ID + Azure RBAC, Workload Identity, ACR
+- [ ] Sample apps: probes, requests/limits, PDB, ingress, HPA, rollout/undo
+- [ ] Observability: managed Prometheus + Grafana, Container Insights
 - [ ] ArgoCD bootstrap
-- [ ] Observability and SLOs
-- [ ] Ephemeral EKS pipeline
+- [ ] AI services on the platform: FastAPI, RAG/agents, evaluations
+- [ ] Later: second environment on AWS EKS
 
 ## Repository layout
 
 ```
-bootstrap/proxmox/   One-time host preparation (runbook + scripts)
-infra/proxmox/       Terraform for the homelab VMs
-infra/aws/           Terraform for the ephemeral EKS environment
-ansible/             Node configuration and RKE2 installation
-gitops/              ArgoCD applications (platform add-ons and apps)
-docs/adr/            Architecture Decision Records
-docs/postmortems/    Blameless postmortems of real incidents
-docs/network.md      Network and IP plan
+infra/azure/modules/       Reusable Terraform modules (network, aks, ...)
+infra/azure/envs/lab/      Root module for the lab environment
+scripts/                   One-time bootstrap scripts (e.g. Terraform remote state)
+gitops/                    ArgoCD applications (platform add-ons and apps)
+docs/adr/                  Architecture Decision Records
+docs/postmortems/          Blameless postmortems of real incidents
+docs/troubleshooting-log.md  One line per lab session
+archive/proxmox-homelab/   Previous Proxmox + RKE2 homelab work
 ```
 
 ## Documentation
 
-- [Network plan](docs/network.md)
-- [Proxmox bootstrap runbook](bootstrap/proxmox/README.md)
 - [Architecture Decision Records](docs/adr/)
 - [Postmortems](docs/postmortems/)
+- [Troubleshooting log](docs/troubleshooting-log.md)

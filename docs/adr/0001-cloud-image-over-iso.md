@@ -1,6 +1,6 @@
 # ADR-0001: Use Ubuntu cloud images with cloud-init instead of ISO installs
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0004](0004-move-homelab-to-azure-aks.md) (homelab archived)
 - **Date:** 2026-10-12
 
 ## Context
@@ -16,5 +16,5 @@ Build a Proxmox template (VM 9000) from the official Ubuntu 24.04 cloud image, c
 - ✅ New nodes are ready in about a minute, configured entirely from code — the same model public clouds use.
 - ✅ The guest agent lets Proxmox and Terraform read the VM's IP and detect when it is ready.
 - ✅ Truncating `machine-id` guarantees a unique ID per clone (avoids duplicate DHCP client IDs and systemd conflicts).
-- ⚠️ The template must be rebuilt periodically to pick up newer images; `bootstrap/proxmox/create-ubuntu-template.sh` makes that repeatable.
+- ⚠️ The template must be rebuilt periodically to pick up newer images; `archive/proxmox-homelab/bootstrap/proxmox/create-ubuntu-template.sh` makes that repeatable.
 - ⚠️ The image checksum is verified before customization; the customized copy can no longer be verified against upstream.
