@@ -5,7 +5,7 @@
 set -euo pipefail
 
 LOCATION="${LOCATION:-eastus2}"
-RG="rg-irupe-tfstate-prd-eus2"
+RG="rg-plat-tfstate-prd-eus2"
 CONTAINER="tfstate"
 OWNER="${OWNER:-emmanuel}"
 
@@ -24,7 +24,7 @@ az group create -n "$RG" -l "$LOCATION" --tags "${TAGS[@]}" -o none
 # so a new one gets a random suffix (or pass SA=<name>).
 SA="${SA:-$(az_tsv storage account list -g "$RG" --query "[0].name")}"
 if [[ -z "$SA" ]]; then
-  SA="stirupetfstate$RANDOM"
+  SA="stplattfstate$RANDOM"
   if [[ "$(az_tsv storage account check-name -n "$SA" --query nameAvailable)" != "true" ]]; then
     echo "Storage account name $SA is taken; re-run or pass SA=<name>." >&2
     exit 1

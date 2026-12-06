@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Base name, e.g. irupe-core-lab-eus2. Used as vnet-<name>, nsg-<name>-<subnet>."
+  description = "Base name, e.g. plat-core-lab-eus2. Used as vnet-<name>, nsg-<name>-<subnet>."
   type        = string
 }
 

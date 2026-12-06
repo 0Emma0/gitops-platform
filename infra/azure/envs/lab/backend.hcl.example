@@ -1,6 +1,6 @@
 # Copy to backend.hcl with the values printed by scripts/bootstrap-tfstate.sh
-resource_group_name  = "rg-irupe-tfstate-prd-eus2"
-storage_account_name = "stirupetfstateXXXXX"
+resource_group_name  = "rg-plat-tfstate-prd-eus2"
+storage_account_name = "stplattfstateXXXXX"
 container_name       = "tfstate"
 key                  = "lab.tfstate"
 use_azuread_auth     = true

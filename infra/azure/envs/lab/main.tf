@@ -1,5 +1,5 @@
 locals {
-  name = "irupe-core-${var.env}-eus2"
+  name = "plat-core-${var.env}-eus2"
 
   tags = {
     owner               = var.owner

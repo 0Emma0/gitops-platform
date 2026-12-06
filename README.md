@@ -26,7 +26,7 @@ The project started as a Proxmox + RKE2 homelab. When that host failed, the lab 
 
 ## Conventions
 
-- **Naming:** `<type>-irupe-<service>-<env>-<region>`, e.g. `rg-irupe-core-lab-eus2`. Region `eastus2`.
+- **Naming:** `<type>-plat-<service>-<env>-<region>`, e.g. `rg-plat-core-lab-eus2`, following the Azure Cloud Adoption Framework pattern. `plat` is the workload prefix (platform). Region `eastus2`.
 - **Tags on every resource:** `owner`, `team`, `service`, `env`, `lifecycle`, `cost-center`, `data-classification`, `managed-by`, `repo`.
 - **Modules:** variables with descriptions and validation, `outputs.tf`, `for_each` over maps.
 - **Cost:** every session ends with everything destroyed or stopped; budget alert at USD 50.
