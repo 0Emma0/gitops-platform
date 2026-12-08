@@ -7,7 +7,7 @@ set -euo pipefail
 LOCATION="${LOCATION:-eastus2}"
 RG="rg-plat-tfstate-prd-eus2"
 CONTAINER="tfstate"
-OWNER="${OWNER:-emmanuel}"
+OWNER="${OWNER:-platform-team}"
 
 # az on Windows (Git Bash) can return CRLF; strip it so values compare correctly.
 az_tsv() { az "$@" -o tsv | tr -d '\r'; }

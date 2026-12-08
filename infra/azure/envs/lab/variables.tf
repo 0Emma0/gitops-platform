@@ -16,7 +16,7 @@ variable "env" {
 }
 
 variable "owner" {
-  description = "Owner tag."
+  description = "Owner tag: the accountable team, not an individual."
   type        = string
-  default     = "emmanuel"
+  default     = "platform-team"
 }

@@ -4,6 +4,7 @@
 - **Severity:** Low (LAN-only API, credential revoked within minutes)
 - **Status:** Resolved
 - **Format:** Blameless
+- **Environment:** Proxmox homelab, archived since 2026-12-05 ([ADR-0004](../adr/0004-move-homelab-to-azure-aks.md))
 
 ## Summary
 
@@ -42,9 +43,9 @@ The secret was handled as plain text on the command line, and screenshots were u
 | Revoke and rotate the exposed token | ✅ Done |
 | Clear shell history | ✅ Done |
 | Document secret handling (`read -s`, password manager, no secrets in commands or screenshots) in the runbook | ✅ Done |
-| Supply the token to Terraform via environment variables only | ⏳ Next step |
-| Add secret scanning (e.g. gitleaks) to CI | ⏳ Planned |
+| Supply the token to Terraform via environment variables only | Superseded: the homelab was archived. On Azure, Terraform authenticates with Entra ID; there is no API token to handle |
+| Add secret scanning (gitleaks) to CI | ⏳ Open: part of the CI/CD roadmap item |
 
 ## Lesson learned
 
-Secrets are read from a password manager or with `read -s`, never typed into commands or captured in screenshots. An exposed secret is rotated, not assessed.
+Secrets are read from a password manager or with `read -s`, never typed into commands or captured in screenshots. An exposed secret is rotated, not assessed. The durable fix is structural: prefer identities (Entra ID, managed identities, OIDC federation) over secrets, so there is nothing to expose.

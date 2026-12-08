@@ -30,13 +30,12 @@ module "network" {
   tags                = local.tags
 
   subnets = {
-    # Reserved for Windows/IIS workloads. No RDP from the Internet: admin access
-    # goes through Bastion / just-in-time or Run Command when VMs are added.
+    # Reserved for Windows/IIS workloads. No inbound rules from the Internet:
+    # application traffic will arrive through the platform's single entry point
+    # (gateway/WAF), and admin access through Bastion or Run Command. Rules are
+    # added together with the workload that needs them.
     web = {
       cidr = "10.50.1.0/24"
-      rules = [
-        { name = "allow-http-internet", priority = 100, port = "80", source = "Internet" },
-      ]
     }
     data = {
       cidr = "10.50.2.0/24"

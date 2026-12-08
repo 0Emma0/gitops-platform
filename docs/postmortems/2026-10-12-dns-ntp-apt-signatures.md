@@ -4,6 +4,7 @@
 - **Severity:** Low (lab, pre-production)
 - **Status:** Resolved
 - **Format:** Blameless
+- **Environment:** Proxmox homelab, archived since 2026-12-05 ([ADR-0004](../adr/0004-move-homelab-to-azure-aks.md))
 
 ## Summary
 
@@ -46,7 +47,7 @@ The installer was left with an incorrect DNS server (`192.168.100.1`). Because `
 |---|---|
 | Add DNS and NTP validation as the first steps of the bootstrap runbook | ✅ Done |
 | Document the network plan, including resolvers | ✅ Done |
-| Alert on NTP desynchronization once monitoring is in place | ⏳ Planned |
+| Alert on NTP desynchronization once monitoring is in place | Superseded: the host was retired. On Azure, time sync is platform-managed; clock skew remains a check in node troubleshooting |
 
 ## Lesson learned
 

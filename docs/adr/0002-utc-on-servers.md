@@ -18,3 +18,7 @@ Logs, metrics and traces are correlated across the hypervisor, Kubernetes nodes,
 - ✅ Timestamps are directly comparable across every system.
 - ✅ No daylight-saving surprises in logs or scheduled jobs.
 - ⚠️ Operators read UTC in raw logs; dashboards and postmortems state the time zone explicitly.
+
+## Amendment (2026-12-08)
+
+After [ADR-0004](0004-move-homelab-to-azure-aks.md) the Proxmox host no longer exists. The decision stands and now applies to AKS nodes (UTC by default), any VMs, CI runners, log and metric pipelines (Log Analytics, Prometheus) and scheduled jobs, including Kubernetes CronJobs, whose schedules are interpreted in UTC unless a time zone is set explicitly.
