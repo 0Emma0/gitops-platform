@@ -2,7 +2,7 @@
 
 A production-style platform lab on **Azure**: AKS and its supporting services provisioned with Terraform, delivered with ArgoCD, and built the way a regulated, high-availability company would build it.
 
-> **Status:** 🚧 In progress — repository restructured for Azure; remote state and network module next.
+> **Status:** 🚧 In progress — remote state and network module built and tested (apply + destroy); AKS module next.
 
 ## Why this exists
 
@@ -11,6 +11,44 @@ To build and operate a platform as it would be done in a regulated environment: 
 The project started as a Proxmox + RKE2 homelab. When that host failed, the lab moved to Azure ([ADR-0004](docs/adr/0004-move-homelab-to-azure-aks.md)); the earlier work is in [`archive/proxmox-homelab/`](archive/proxmox-homelab/).
 
 ## Target architecture
+
+```mermaid
+flowchart LR
+  dev["Workstation (WSL2)<br/>Terraform + az CLI"]
+  entra["Microsoft Entra ID<br/>identity + MFA"]
+  repo["GitHub<br/>gitops-platform"]
+
+  subgraph sub["Azure subscription (lab) · budget alert USD 50"]
+    subgraph rgstate["rg-plat-tfstate-prd-eus2 · permanent · CanNotDelete lock"]
+      sa[("Storage account stplattfstate…<br/>container tfstate · lab.tfstate<br/>shared keys off · versioning + soft delete")]
+    end
+
+    subgraph rgcore["rg-plat-core-lab-eus2 · ephemeral: destroyed every session"]
+      subgraph vnet["vnet-plat-core-lab-eus2 · 10.50.0.0/16"]
+        web["snet-web · 10.50.1.0/24<br/>NSG: allow 80 from Internet"]
+        data["snet-data · 10.50.2.0/24<br/>NSG: allow 1433 from snet-web only"]
+        snetaks["snet-aks · 10.50.8.0/22<br/>no subnet NSG (AKS manages its own)"]
+      end
+      aks["AKS<br/>system + user node pools, autoscaler<br/>Azure CNI Overlay<br/>Entra ID + Azure RBAC, local accounts off<br/>OIDC issuer + Workload Identity"]
+      acr["Azure Container Registry"]
+      obs["Managed Prometheus + Grafana<br/>Log Analytics (daily cap)"]
+    end
+  end
+
+  dev -- "az login (device code)" --> entra
+  dev -- "state via Entra ID<br/>Storage Blob Data Contributor" --> sa
+  dev -- "plan / apply / destroy" --> rgcore
+  web -- "SQL 1433" --> data
+  snetaks -- "node IPs" --> aks
+  aks -- "AcrPull" --> acr
+  aks -.-> obs
+  repo -. "ArgoCD sync" .-> aks
+
+  classDef planned stroke-dasharray: 6 4
+  class aks,acr,obs,repo planned
+```
+
+Solid boxes are built and verified; dashed boxes are planned. The `web` and `data` subnets are reserved for Windows/IIS and SQL Server workloads; the AKS module consumes `snet-aks` through the network module's `subnet_ids` output.
 
 | Layer | Tooling |
 |---|---|
@@ -34,8 +72,8 @@ The project started as a Proxmox + RKE2 homelab. When that host failed, the lab 
 ## Progress
 
 - [x] Repository restructured for Azure; homelab archived
-- [ ] Remote state bootstrap (storage account, Entra ID auth, lock)
-- [ ] Network module: VNet, subnets, NSGs
+- [x] Remote state bootstrap (storage account, Entra ID auth, lock)
+- [x] Network module: VNet, subnets, NSGs
 - [ ] AKS module: node pools, Entra ID + Azure RBAC, Workload Identity, ACR
 - [ ] Sample apps: probes, requests/limits, PDB, ingress, HPA, rollout/undo
 - [ ] Observability: managed Prometheus + Grafana, Container Insights
