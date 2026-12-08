@@ -26,6 +26,11 @@ kubeconfig*
 *.kubeconfig
 secrets/
 
+# Python
+.venv/
+__pycache__/
+*.pyc
+
 # Ansible
 *.retry
 
