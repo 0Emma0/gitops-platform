@@ -10,6 +10,10 @@ To build and operate a platform as it would be done in a regulated environment: 
 
 The project started as a Proxmox + RKE2 homelab. When that host failed, the lab moved to Azure ([ADR-0004](docs/adr/0004-move-homelab-to-azure-aks.md)); the earlier work is in [`archive/proxmox-homelab/`](archive/proxmox-homelab/).
 
+## How this lab is built
+
+I design and run every step myself; Claude (AI assistant) is used as a pair-programmer. Every change is human reviewed by me.
+
 ## Target architecture
 
 ```mermaid
