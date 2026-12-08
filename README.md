@@ -12,53 +12,19 @@ The project started as a Proxmox + RKE2 homelab. When that host failed, the lab 
 
 ## Target architecture
 
-```mermaid
-flowchart LR
-  dev["Workstation (WSL2)<br/>Terraform + az CLI"]
-  entra["Microsoft Entra ID<br/>identity + MFA"]
-  repo["GitHub<br/>gitops-platform"]
+![Lab architecture](docs/diagrams/aks-lab.png)
 
-  subgraph sub["Azure subscription (lab) · budget alert USD 50"]
-    subgraph rgstate["rg-plat-tfstate-prd-eus2 · permanent · CanNotDelete lock"]
-      sa[("Storage account stplattfstate…<br/>container tfstate · lab.tfstate<br/>shared keys off · versioning + soft delete")]
-    end
-
-    subgraph rgcore["rg-plat-core-lab-eus2 · ephemeral: destroyed every session"]
-      subgraph vnet["vnet-plat-core-lab-eus2 · 10.50.0.0/16"]
-        web["snet-web · 10.50.1.0/24<br/>NSG: allow 80 from Internet"]
-        data["snet-data · 10.50.2.0/24<br/>NSG: allow 1433 from snet-web only"]
-        snetaks["snet-aks · 10.50.8.0/22<br/>no subnet NSG (AKS manages its own)"]
-      end
-      aks["AKS<br/>system + user node pools, autoscaler<br/>Azure CNI Overlay<br/>Entra ID + Azure RBAC, local accounts off<br/>OIDC issuer + Workload Identity"]
-      acr["Azure Container Registry"]
-      obs["Managed Prometheus + Grafana<br/>Log Analytics (daily cap)"]
-    end
-  end
-
-  dev -- "az login (device code)" --> entra
-  dev -- "state via Entra ID<br/>Storage Blob Data Contributor" --> sa
-  dev -- "plan / apply / destroy" --> rgcore
-  web -- "SQL 1433" --> data
-  snetaks -- "node IPs" --> aks
-  aks -- "AcrPull" --> acr
-  aks -.-> obs
-  repo -. "ArgoCD sync" .-> aks
-
-  classDef planned stroke-dasharray: 6 4
-  class aks,acr,obs,repo planned
-```
-
-Solid boxes are built and verified; dashed boxes are planned. The `web` and `data` subnets are reserved for Windows/IIS and SQL Server workloads; the AKS module consumes `snet-aks` through the network module's `subnet_ids` output.
+Solid lines are built and verified; dashed lines and boxes are planned. Design decisions, with their production equivalents, are in [ADR-0005](docs/adr/0005-aks-cluster-design.md). The diagram is code: [`docs/diagrams/aks-lab.py`](docs/diagrams/aks-lab.py) (Python `diagrams`, official Azure icons).
 
 | Layer | Tooling |
 |---|---|
 | Provisioning | Terraform (`azurerm` ~> 4.0), reusable modules + one root module per environment |
 | Terraform state | Azure Storage backend, Entra ID auth, shared keys disabled, blob versioning + soft delete, delete lock |
-| Networking | VNet with per-subnet NSGs (none on the AKS subnet: AKS manages its own); Azure CNI Overlay |
-| Kubernetes | AKS: system + user node pools with autoscaler, Entra ID + Azure RBAC, local accounts disabled |
+| Networking | VNet with per-subnet NSGs (none on the AKS subnet: AKS manages its own); Azure CNI Overlay with Cilium (network policies); NAT Gateway for egress; ingress through Gateway API |
+| Kubernetes | AKS private cluster (no public API endpoint), Kubernetes N-1, Azure Linux nodes across zones, encryption at host, system + user node pools with autoscaler, Entra ID + Azure RBAC, local accounts disabled |
 | Identity | Managed identities, OIDC issuer + Workload Identity; no secrets in Git or tfvars |
-| Registry | Azure Container Registry with `AcrPull` for the cluster |
-| Delivery | ArgoCD (app-of-apps / ApplicationSets) |
+| Registry | Azure Container Registry with `AcrPull` for the kubelet identity (no pull secrets) |
+| Delivery | Argo CD through the AKS extension (app-of-apps / ApplicationSets), pull-based GitOps |
 | Observability | Container Insights / Azure Managed Prometheus + Grafana, daily cap on Log Analytics |
 | AI workloads | Python services (FastAPI), RAG and agents with evaluations and tracing |
 
