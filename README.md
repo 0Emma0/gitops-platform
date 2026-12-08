@@ -12,7 +12,7 @@ The project started as a Proxmox + RKE2 homelab. When that host failed, the lab 
 
 ## How this lab is built
 
-I design and run every step myself; Claude (AI assistant) is used as a pair-programmer. Every change is human reviewed by me.
+I design and run every step myself; Claude (AI assistant) is used as a pair-programmer. Every change is reviewed by me.
 
 ## Target architecture
 
