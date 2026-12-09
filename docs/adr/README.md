@@ -4,6 +4,7 @@ Significant decisions are recorded here: the context, the options considered, th
 
 | ADR | Decision | Status |
 |---|---|---|
+| [0006](0006-permanent-foundation-and-state-split.md) | Permanent foundation in its own Terraform state, separate from the ephemeral environment | Accepted |
 | [0005](0005-aks-cluster-design.md) | AKS cluster design: private cluster, identity-only access, Cilium, NAT egress, zones, encryption at host | Accepted |
 | [0004](0004-move-homelab-to-azure-aks.md) | Move the platform from a Proxmox homelab to Azure AKS | Accepted |
 | [0003](0003-terraform-service-account.md) | Dedicated Proxmox service account for Terraform | Superseded by 0004 |
@@ -12,7 +13,7 @@ Significant decisions are recorded here: the context, the options considered, th
 
 ## Planned
 
-Ingress (Gateway API) · Permanent foundation stack · GitOps (Argo CD) · Observability and log cost controls · Secrets management · Admission control · Multi-tenancy · Repository split and image promotion.
+Ingress (Gateway API) · GitOps (Argo CD) · Observability and log cost controls · Secrets management · Admission control · Multi-tenancy · Repository split and image promotion.
 
 ## Template
 

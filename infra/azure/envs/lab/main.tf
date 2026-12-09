@@ -39,15 +39,19 @@ module "network" {
     }
     data = {
       cidr = "10.50.2.0/24"
+      # Azure's default AllowVnetInBound (priority 65000) admits every port from the
+      # whole VNet: without the explicit deny, the allow rule above it would be redundant.
       rules = [
         { name = "allow-sql-from-web", priority = 100, port = "1433", source = "10.50.1.0/24" },
+        { name = "deny-vnet-inbound", priority = 4000, port = "*", source = "VirtualNetwork", access = "Deny", protocol = "*" },
       ]
     }
     # AKS nodes (Azure CNI Overlay: pods don't consume these IPs).
     # No subnet NSG: AKS manages the NSG on the node NICs.
     aks = {
-      cidr = "10.50.8.0/22"
-      nsg  = false
+      cidr        = "10.50.8.0/22"
+      nsg         = false
+      nat_gateway = true # AKS outboundType = userAssignedNATGateway (ADR-0005)
     }
   }
 }

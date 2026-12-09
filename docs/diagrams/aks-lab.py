@@ -101,11 +101,11 @@ scope(3.25, 1.6, 16.45, 10.95, "Region: East US 2 · Availability Zones 1, 2, 3"
 scope(3.5, 8.5, 6.9, 10.6, "rg-plat-tfstate · Permanent · Delete Lock")
 icon("azure/storage/storage-accounts.png", 5.2, 9.6, "Terraform State\nStorage Account · Entra ID Auth")
 
-scope(10.9, 8.5, 16.2, 10.6, "Foundation · Permanent (Planned)", planned=True)
-icon("azure/security/key-vaults.png", 11.65, 9.75, "Azure\nKey Vault", faded=True)
-icon("azure/monitor/log-analytics-workspaces.png", 12.95, 9.75, "Log Analytics\nWorkspace", faded=True)
-icon("azure/identity/managed-identities.png", 14.25, 9.75, "Managed\nIdentities", faded=True)
-icon("azure/compute/container-registries.png", 15.5, 9.75, "Azure Container\nRegistry", faded=True)
+scope(10.9, 8.5, 16.2, 10.6, "rg-plat-foundation · Permanent · Delete Lock")
+icon("azure/security/key-vaults.png", 11.65, 9.75, "Azure\nKey Vault")
+icon("azure/monitor/log-analytics-workspaces.png", 12.95, 9.75, "Log Analytics\nWorkspace")
+icon("azure/identity/managed-identities.png", 14.25, 9.75, "Managed\nIdentities")
+icon("azure/compute/container-registries.png", 15.5, 9.75, "Azure Container\nRegistry (Planned)", faded=True)
 
 scope(3.5, 1.85, 16.2, 8.1, "rg-plat-core-lab · Ephemeral · Rebuilt from Code Every Session")
 scope(3.75, 2.1, 13.75, 7.6, "Virtual Network 10.50.0.0/16", color=VNET)
@@ -123,7 +123,7 @@ for i, (x0, label) in enumerate(zones, start=1):
     scope(x0, 2.6, x0 + 2.0, 4.75, f"Zone {i}", color="#8A99A8", fill="white", planned=True, size=9.5)
     icon("azure/compute/vm-scale-sets.png", x0 + 1.0, 3.75, label, size=0.75, faded=True)
 
-icon("azure/networking/nat.png", 14.95, 3.2, "NAT Gateway", faded=True)
+icon("azure/networking/nat.png", 14.95, 3.2, "NAT Gateway\nZonal · Static Egress IP")
 
 # ---- External (right) ------------------------------------------------------------
 scope(17.15, 5.35, 19.65, 10.6, "GitHub")

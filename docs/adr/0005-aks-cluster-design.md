@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-08
-- **Related:** [ADR-0004](0004-move-homelab-to-azure-aks.md) · Benchmark: [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks) · Diagram: [`docs/diagrams/aks-lab.png`](../diagrams/aks-lab.png)
+- **Related:** [ADR-0004](0004-move-homelab-to-azure-aks.md) · Benchmark: [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks) · Diagram: [`docs/diagrams/aks-lab.png`](../diagrams/aks-lab.png) · Network and security: [design document](../design/network-and-security.md)
 
 ## Summary
 
@@ -130,7 +130,7 @@ Checked after the first apply; each check becomes an automated test:
 Each gets its own ADR:
 
 - Ingress: Gateway API implementation (ingress-nginx is retired upstream; the AKS managed NGINX add-on reaches end of support in November 2026).
-- Permanent foundation: Key Vault, Log Analytics, identities, backup storage.
+- Permanent foundation: Key Vault, Log Analytics, identities, backup storage ([ADR-0006](0006-permanent-foundation-and-state-split.md)).
 - GitOps: Argo CD as primary, installed through the AKS extension; Flux evaluated for comparison.
 - Observability stack and Log Analytics cost controls.
 - Secrets management (Key Vault with External Secrets or the CSI driver).
