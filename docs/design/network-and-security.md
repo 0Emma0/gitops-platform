@@ -4,7 +4,7 @@
 - **Scope:** Azure lab environment (`eastus2`): region, IP address plan, traffic flows and ports, connectivity, security controls by layer, and accepted exceptions.
 - **Related:** [ADR-0005](../adr/0005-aks-cluster-design.md) (AKS cluster design) · [Architecture diagram](../diagrams/aks-lab.png) · Benchmark: [AKS baseline architecture](https://learn.microsoft.com/azure/architecture/reference-architectures/containers/aks/baseline-aks)
 
-This document records **what** was decided, **why**, and **what would change in production**. Each control has a status: **Built** (applied and verified), **Code** (in Terraform, not yet applied), or **Planned**.
+This document records **what** was decided, **why**, and **what would change in production**. Each control has a status: **Built** (applied and verified), **Code** (in Terraform, not yet applied), **Designed** (decided in an ADR, not yet in code), or **Planned**.
 
 ## 1. Design principles
 
@@ -49,8 +49,8 @@ Each environment or cloud gets its own `/16`. Ranges avoid the defaults that cau
 | `10.50.0.0/16` | Lab environment VNet (this document) | Built |
 | `10.51.0.0/16` | A second Azure environment (e.g. staging) | Reserved |
 | `10.60.0.0/16` | Second cloud provider (AWS, roadmap Priority 2): reserved so a future site-to-site VPN needs no readdressing | Reserved |
-| `10.244.0.0/16` | AKS pod CIDR (overlay) | Code |
-| `10.245.0.0/16` | AKS service CIDR | Code |
+| `10.244.0.0/16` | AKS pod CIDR (overlay) | Designed |
+| `10.245.0.0/16` | AKS service CIDR | Designed |
 
 ### 3.2 Lab VNet `10.50.0.0/16`
 
@@ -148,7 +148,7 @@ A future SQL high-availability setup (Always On) needs intra-subnet traffic on a
 
 ## 8. Exception register
 
-Each exception is a deliberate deviation from the principles in section 1. It has a reason and an exit condition.
+Each exception is a deliberate deviation from the principles in section 1. It has a reason and an exit condition. Where a scanner flags an exception (Trivy AZU-0013 for E2, AZU-0012 for E3), the suppression lives in [`.trivyignore.yaml`](../../.trivyignore.yaml): scoped to one file and expiring on 2027-03-31, after which CI fails again until the exception is closed or re-justified.
 
 | ID | Exception | Reason | Compensating controls | Exit |
 |---|---|---|---|---|

@@ -4,6 +4,7 @@ Significant decisions are recorded here: the context, the options considered, th
 
 | ADR | Decision | Status |
 |---|---|---|
+| [0007](0007-terraform-state-in-azure-storage.md) | Terraform state in Azure Storage with Entra ID auth, not HCP Terraform | Accepted |
 | [0006](0006-permanent-foundation-and-state-split.md) | Permanent foundation in its own Terraform state, separate from the ephemeral environment | Accepted |
 | [0005](0005-aks-cluster-design.md) | AKS cluster design: private cluster, identity-only access, Cilium, NAT egress, zones, encryption at host | Accepted |
 | [0004](0004-move-homelab-to-azure-aks.md) | Move the platform from a Proxmox homelab to Azure AKS | Accepted |

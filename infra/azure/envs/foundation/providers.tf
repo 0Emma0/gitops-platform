@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.6"
+  required_version = ">= 1.7" # tests use mock providers (1.7+)
 
   required_providers {
     azurerm = {

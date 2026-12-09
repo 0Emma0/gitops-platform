@@ -60,6 +60,11 @@ resource "azurerm_key_vault" "main" {
   public_network_access_enabled = true
 
   tags = local.tags
+
+  # Second guard after the resource group lock: Terraform refuses to plan its deletion.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # ---- Log Analytics ---------------------------------------------------------------
@@ -128,10 +133,20 @@ resource "azurerm_storage_account" "backup" {
   }
 
   tags = local.tags
+
+  # Second guard after the resource group lock: Terraform refuses to plan its deletion.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "azurerm_storage_container" "velero" {
   name                  = "velero"
   storage_account_id    = azurerm_storage_account.backup.id # management plane: works without keys
   container_access_type = "private"
+
+  # Second guard after the resource group lock: Terraform refuses to plan its deletion.
+  lifecycle {
+    prevent_destroy = true
+  }
 }

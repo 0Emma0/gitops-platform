@@ -31,7 +31,7 @@ The lab environment is created and destroyed every session to stay within a USD 
 
 - **Two root modules, two states** in the same backend: `envs/foundation` (`foundation.tfstate`, permanent) and `envs/lab` (`lab.tfstate`, ephemeral).
 - **The foundation contains:** Key Vault (Azure RBAC, purge protection, 7-day retention), Log Analytics (daily cap, local auth disabled), AKS control-plane and kubelet user-assigned identities, and backup storage (no shared keys, infrastructure encryption, versioning).
-- **A `CanNotDelete` lock** on the foundation resource group. Deleting anything there is a deliberate two-step change.
+- **A `CanNotDelete` lock** on the foundation resource group, plus `prevent_destroy` on the resources that hold data (Key Vault, backup storage). Two independent guards: Azure refuses the delete, and Terraform refuses to plan it. Deleting anything there is a deliberate, reviewed change.
 - **The lab consumes the foundation** read-only, by resource ID (data sources or remote state outputs). It never manages foundation resources.
 - **The container registry joins the foundation** when CI/CD starts ([ADR-0005](0005-aks-cluster-design.md), revisit triggers).
 

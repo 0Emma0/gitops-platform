@@ -1,0 +1,19 @@
+# Accepted IaC findings. Each entry maps to the exception register in
+# docs/design/network-and-security.md (section 8), is scoped to one file, and
+# expires: on expiry the finding fails CI again and must be fixed or re-justified.
+misconfigurations:
+  - id: AZU-0013
+    paths:
+      - "azure/envs/foundation/main.tf"
+    statement: >-
+      E2: Key Vault reachable on its public endpoint (Azure RBAC only, no secrets stored yet).
+      Exit: private endpoint and default-deny network ACL in the private-endpoints phase.
+    expired_at: 2027-03-31
+
+  - id: AZU-0012
+    paths:
+      - "azure/envs/foundation/main.tf"
+    statement: >-
+      E3: backup storage reachable on its public endpoint (Entra ID only, no keys, no anonymous access).
+      Exit: private endpoint and default-deny network rules in the private-endpoints phase.
+    expired_at: 2027-03-31
